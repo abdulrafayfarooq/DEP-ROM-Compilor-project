@@ -1,0 +1,113 @@
+// TEST CASE 2: PERFECT CLEAN CODE
+// This file demonstrates best practices with zero security vulnerabilities
+// Expected: LOW risk level with no warnings
+
+// =================================
+// SECURE CONFIGURATION MANAGEMENT
+// =================================
+let application_name: string = "SafeScript Security Scanner";
+let application_version: string = "2.1.0";
+let build_number: int32 = 2024001;
+let release_date: string = "2024-12-15";
+let environment_type: string = "production";
+let log_level: string = "INFO";
+
+// =================================
+// PROPER DATA VALIDATION
+// =================================
+let max_input_length: int32 = 255;
+let min_password_length: int32 = 12;
+let session_timeout_minutes: int32 = 30;
+let max_retry_attempts: int32 = 3;
+let connection_timeout: int32 = 5000;
+
+// =================================
+// SAFE MATHEMATICAL OPERATIONS
+// =================================
+let base_calculation: int32 = 100;
+let multiplier_factor: int32 = 3;
+let division_factor: int32 = 2;
+let calculation_result: int32 = base_calculation * multiplier_factor;
+let safe_division: int32 = calculation_result / division_factor;
+let percentage_value: float32 = 75.5;
+let decimal_precision: float32 = 0.001;
+
+// =================================
+// SECURE ARRAY OPERATIONS
+// =================================
+let user_preferences: safe_array<string, 10>;
+let system_metrics: safe_array<int32, 20>;
+let performance_data: safe_array<float32, 15>;
+
+// All array access uses safe, validated indices
+let safe_index_1: int32 = 0;
+let safe_index_2: int32 = 5;
+let safe_index_3: int32 = 9;
+let safe_index_4: int32 = 14;
+
+let preference_value: string = user_preferences[safe_index_1];
+let metric_value: int32 = system_metrics[safe_index_2];
+let performance_metric: float32 = performance_data[safe_index_4];
+
+// =================================
+// BOOLEAN LOGIC AND CONDITIONS
+// =================================
+let is_system_ready: bool = true;
+let is_user_authenticated: bool = false;
+let has_valid_license: bool = true;
+let is_maintenance_mode: bool = false;
+let enable_advanced_features: bool = true;
+
+// Safe logical operations
+let system_operational: bool = is_system_ready && has_valid_license;
+let user_can_proceed: bool = is_user_authenticated && system_operational;
+let maintenance_required: bool = is_maintenance_mode || !is_system_ready;
+
+// =================================
+// SECURE STRING OPERATIONS
+// =================================
+let welcome_message: string = "Welcome to SafeScript Compiler";
+let success_notification: string = "Analysis completed successfully";
+let processing_status: string = "Code validation in progress";
+let completion_message: string = "All security checks passed";
+let user_guidance: string = "Please review the analysis results";
+
+// =================================
+// PROPER RESOURCE MANAGEMENT
+// =================================
+let max_file_size_mb: int32 = 10;
+let max_concurrent_users: int32 = 100;
+let cache_expiry_hours: int32 = 24;
+let backup_retention_days: int32 = 30;
+let log_rotation_size_mb: int32 = 50;
+
+// =================================
+// VALIDATED BUSINESS LOGIC
+// =================================
+let standard_processing_time: int32 = 250;
+let priority_processing_time: int32 = 100;
+let batch_size_limit: int32 = 1000;
+let quality_threshold: float32 = 95.0;
+let performance_baseline: float32 = 80.0;
+
+// Safe calculations with proper validation
+let processing_efficiency: float32 = quality_threshold - performance_baseline;
+let time_saved_percentage: float32 = processing_efficiency / quality_threshold;
+let optimal_batch_size: int32 = batch_size_limit / 2;
+
+// =================================
+// SECURE FEATURE FLAGS
+// =================================
+let enable_real_time_scanning: bool = true;
+let enable_detailed_reporting: bool = true;
+let enable_export_functionality: bool = true;
+let enable_user_customization: bool = false;
+let enable_advanced_analytics: bool = true;
+
+// =================================
+// PROPER ERROR HANDLING SETUP
+// =================================
+let default_error_message: string = "An error occurred during processing";
+let validation_error_prefix: string = "Validation failed";
+let success_confirmation: string = "Operation completed successfully";
+let warning_notification: string = "Please review the following items";

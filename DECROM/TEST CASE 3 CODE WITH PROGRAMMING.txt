@@ -1,0 +1,108 @@
+// TEST CASE 3: CODE WITH PROGRAMMING MISTAKES
+// This file contains various programming errors but NO security vulnerabilities
+// Expected: LOW/MEDIUM risk level with general warnings only
+
+// =================================
+// UNUSED VARIABLES (Warning)
+// =================================
+let application_title: string = "Code Quality Test";
+let unused_counter: int32 = 42;
+let unused_flag: bool = true;
+let unused_decimal: float32 = 3.14159;
+let unused_message: string = "This variable is never used";
+let unused_array: safe_array<int32, 5>;
+let unused_threshold: int32 = 100;
+let unused_timeout: int32 = 5000;
+
+// =================================
+// TAUTOLOGICAL COMPARISONS (Warning)
+// =================================
+let validation_number: int32 = 25;
+let comparison_value: int32 = 50;
+
+// These comparisons are always true or false
+let always_true_1: bool = validation_number == validation_number;
+let always_false_1: bool = validation_number != validation_number;
+let always_true_2: bool = comparison_value == comparison_value;
+let always_false_2: bool = comparison_value != comparison_value;
+
+// =================================
+// DIVISION BY ZERO (Error)
+// =================================
+let dividend_value: int32 = 100;
+let zero_divisor: int32 = 0;
+let another_dividend: int32 = 250;
+
+// These will cause division by zero errors
+let dangerous_calculation_1: int32 = dividend_value / zero_divisor;
+let dangerous_calculation_2: int32 = another_dividend / 0;
+let risky_operation: float32 = 75.5 / 0;
+
+// =================================
+// SHADOW VARIABLES (Warning)
+// =================================
+let important_value: int32 = 10;
+let configuration_setting: string = "initial_config";
+let status_flag: bool = false;
+
+// Later redeclarations that shadow previous variables
+let important_value: float32 = 10.5;
+let configuration_setting: bool = true;
+let status_flag: int32 = 1;
+
+// =================================
+// PROPER USAGE (These variables are actually used)
+// =================================
+let active_user_count: int32 = 15;
+let system_load_percentage: float32 = 67.8;
+let is_processing_complete: bool = false;
+
+// These variables are properly used
+let total_load: float32 = system_load_percentage + 10.0;
+let user_capacity_check: bool = active_user_count > 10;
+let processing_status: bool = is_processing_complete || user_capacity_check;
+
+// =================================
+// ARRAY OPERATIONS (Safe indices)
+// =================================
+let data_collection: safe_array<int32, 20>;
+let valid_index_1: int32 = 5;
+let valid_index_2: int32 = 15;
+let valid_index_3: int32 = 0;
+
+// These are safe array operations
+let retrieved_data_1: int32 = data_collection[valid_index_1];
+let retrieved_data_2: int32 = data_collection[valid_index_2];
+let retrieved_data_3: int32 = data_collection[valid_index_3];
+
+// =================================
+// LOGICAL OPERATIONS
+// =================================
+let condition_a: bool = true;
+let condition_b: bool = false;
+let condition_c: bool = true;
+
+// Normal logical operations
+let combined_condition_1: bool = condition_a && condition_b;
+let combined_condition_2: bool = condition_a || condition_c;
+let negated_condition: bool = !condition_b;
+
+// =================================
+// ARITHMETIC OPERATIONS (Safe)
+// =================================
+let base_amount: int32 = 500;
+let increment_value: int32 = 25;
+let multiplier: int32 = 2;
+let safe_divisor: int32 = 5;
+
+// Safe mathematical operations
+let increased_amount: int32 = base_amount + increment_value;
+let doubled_amount: int32 = increased_amount * multiplier;
+let final_amount: int32 = doubled_amount / safe_divisor;
+
+// =================================
+// STRING OPERATIONS
+// =================================
+let greeting_text: string = "Hello World";
+let application_status: string = "Running";
+let user_notification: string = "Process completed";

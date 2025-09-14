@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeScript Compiler - Web Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 10px;
+            background: #95a5a6;
+        }
+
+        .status-indicator.connected {
+            background: #27ae60;
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.3);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .option-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .security-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .security-btn:hover {
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .code-editor {
+            width: 100%;
+            min-height: 300px;
+            padding: 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            background: #2c3e50;
+            color: #ecf0f1;
+        }
+
+        .code-editor:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .file-upload-area {
+            border: 2px dashed #bdc3c7;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-upload-area:hover {
+            border-color: #3498db;
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        .file-upload-area.dragover {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .analysis-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-group:hover {
+            background: rgba(52, 152, 219, 0.2);
+        }
+
+        .radio-group input[type="radio"] {
+            margin: 0;
+        }
+
+        .results-panel {
+            grid-column: 1 / -1;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+
+        .result-success {
+            background: rgba(46, 204, 113, 0.1);
+            border-left-color: #2ecc71;
+        }
+
+        .result-warning {
+            background: rgba(243, 156, 18, 0.1);
+            border-left-color: #f39c12;
+        }
+
+        .result-error {
+            background: rgba(231, 76, 60, 0.1);
+            border-left-color: #e74c3c;
+        }
+
+        .result-critical {
+            background: rgba(142, 68, 173, 0.1);
+            border-left-color: #8e44ad;
+        }
+
+        .warning-icon {
+            display: inline-block;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .sample-files {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .sample-file {
+            padding: 15px;
+            background: rgba(52, 152, 219, 0.05);
+            border: 1px solid rgba(52, 152, 219, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sample-file:hover {
+            background: rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .sample-file h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .sample-file p {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .error-message {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid #e74c3c;
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .success-message {
+            background: rgba(46, 204, 113, 0.1);
+            border: 1px solid #27ae60;
+            color: #27ae60;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .option-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .analysis-options {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ SafeScript Compiler</h1>
+            <p>Advanced Cybersecurity Analysis & Code Quality Assessment</p>
+            <div>Backend Status: <span id="backendStatus">Checking...</span><span class="status-indicator" id="statusIndicator"></span></div>
+        </div>
+
+        <div class="main-content">
+            <!-- Input Panel -->
+            <div class="panel">
+                <h2>📝 Code Input</h2>
+                
+                <div class="analysis-options">
+                    <label class="radio-group">
+                        <input type="radio" name="analysisType" value="complete" checked>
+                        <span>Complete Analysis</span>
+                    </label>
+                    <label class="radio-group">
+                        <input type="radio" name="analysisType" value="security">
+                        <span>Security-Only</span>
+                    </label>
+                </div>
+
+                <div class="option-grid">
+                    <button class="option-btn" onclick="showCustomCode()">Type Code</button>
+                    <button class="option-btn" onclick="showFileUpload()">Upload File</button>
+                    <button class="option-btn security-btn" onclick="showSampleFiles()">Sample Files</button>
+                    <button class="option-btn" onclick="runBuiltInTests()">Built-in Tests</button>
+                </div>
+
+                <!-- Custom Code Input -->
+                <div id="customCodeSection" class="hidden">
+                    <h3>Enter SafeScript Code:</h3>
+                    <textarea id="codeEditor" class="code-editor" placeholder="// Enter your SafeScript code here
+let password: string = &quot;123456&quot;;
+let user_data: string = &quot;SELECT * FROM users&quot;;
+let calculation: int32 = 42 / 0;"></textarea>
+                    <button class="option-btn" onclick="analyzeCode()" style="margin-top: 15px; width: 100%;">Analyze Code</button>
+                </div>
+
+                <!-- File Upload -->
+                <div id="fileUploadSection" class="hidden">
+                    <div class="file-upload-area" onclick="document.getElementById('fileInput').click()">
+                        <h3>📁 Upload SafeScript File</h3>
+                        <p>Click here or drag & drop a .ss or .txt file</p>
+                        <input type="file" id="fileInput" style="display: none;" accept=".ss,.txt" onchange="handleFileUpload(event)">
+                    </div>
+                    <div id="uploadedFileName" style="margin-top: 10px; font-weight: bold; color: #27ae60;"></div>
+                </div>
+
+                <!-- Sample Files -->
+                <div id="sampleFilesSection" class="hidden">
+                    <h3>📋 Sample Test Files</h3>
+                    <div class="sample-files" id="sampleFilesList">
+                        <div class="loading">Loading samples...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Panel -->
+            <div class="panel">
+                <h2>⚡ Quick Actions</h2>
+                
+                <div class="option-grid">
+                    <button class="option-btn security-btn" onclick="runSecurityTests()">Security Tests</button>
+                    <button class="option-btn" onclick="runTestSuite()">Test Suite</button>
+                    <button class="option-btn" onclick="showHelp()">Help & Examples</button>
+                    <button class="option-btn" onclick="clearResults()">Clear Results</button>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3>🎯 Quick Security Check</h3>
+                    <p style="color: #7f8c8d; margin-bottom: 15px;">Test these common vulnerabilities:</p>
+                    <button class="option-btn" onclick="quickTest('password')" style="margin: 5px; padding: 8px 15px; font-size: 0.9em;">Weak Password</button>
+                    <button class="option-btn" onclick="quickTest('sql')" style="margin: 5px; padding: 8px 15px; font-size: 0.9em;">SQL Injection</button>
+                    <button class="option-btn" onclick="quickTest('crypto')" style="margin: 5px; padding: 8px 15px; font-size: 0.9em;">Weak Crypto</button>
+                    <button class="option-btn" onclick="quickTest('buffer')" style="margin: 5px; padding: 8px 15px; font-size: 0.9em;">Buffer Overflow</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="panel results-panel">
+            <h2>📊 Analysis Results</h2>
+            
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>Analyzing code for security vulnerabilities and issues...</p>
+            </div>
+
+            <div id="resultsContainer">
+                <div style="text-align: center; color: #7f8c8d; padding: 40px;">
+                    <h3>Welcome to SafeScript Compiler</h3>
+                    <p>Select an input method above to start analyzing your code for security vulnerabilities and quality issues.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE = window.location.origin + '/api';
+        let backendConnected = false;
+
+        // Quick test templates
+        const quickTests = {
+            password: 'let user_password: string = "123";',
+            sql: 'let query: string = "DROP TABLE users";',
+            crypto: 'let hash: string = "md5";',
+            buffer: 'let arr: safe_array<int32, 10>; let bad_idx: int32 = -5; let val: int32 = arr[bad_idx];'
+        };
+
+        // Check backend connection
+        async function checkBackendConnection() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    backendConnected = true;
+                    document.getElementById('backendStatus').textContent = 'Connected';
+                    document.getElementById('statusIndicator').classList.add('connected');
+                    enableAllButtons();
+                } else {
+                    throw new Error('Backend not responding');
+                }
+            } catch (error) {
+                backendConnected = false;
+                document.getElementById('backendStatus').textContent = 'Disconnected';
+                document.getElementById('statusIndicator').classList.remove('connected');
+                showError('Backend connection failed. Please ensure Flask server is running.');
+                disableAllButtons();
+            }
+        }
+
+        // API Functions
+        async function callAPI(endpoint, data = null, method = 'GET') {
+            try {
+                const config = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+
+                if (data && method !== 'GET') {
+                    config.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(`${API_BASE}${endpoint}`, config);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        async function uploadFileAPI(file, securityOnly) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('security_only', securityOnly);
+
+            try {
+                const response = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Upload Error:', error);
+                throw error;
+            }
+        }
+
+        // UI Functions
+        function showCustomCode() {
+            hideAllSections();
+            document.getElementById('customCodeSection').classList.remove('hidden');
+        }
+
+        function showFileUpload() {
+            hideAllSections();
+            document.getElementById('fileUploadSection').classList.remove('hidden');
+            setupDragAndDrop();
+        }
+
+        async function showSampleFiles() {
+            hideAllSections();
+            document.getElementById('sampleFilesSection').classList.remove('hidden');
+            await loadSampleFiles();
+        }
+
+        function hideAllSections() {
+            document.getElementById('customCodeSection').classList.add('hidden');
+            document.getElementById('fileUploadSection').classList.add('hidden');
+            document.getElementById('sampleFilesSection').classList.add('hidden');
+        }
+
+        async function loadSampleFiles() {
+            const container = document.getElementById('sampleFilesList');
+            container.innerHTML = '<div class="loading">Loading samples...</div>';
+
+            try {
+                const samples = await callAPI('/samples');
+                
+                let html = '';
+                for (const [key, sample] of Object.entries(samples)) {
+                    const riskClass = key.includes('security') ? 'security-btn' : 'option-btn';
+                    html += `
+                        <div class="sample-file" onclick="loadSampleFile('${key}')">
+                            <h4>${getSampleIcon(key)} ${sample.name}</h4>
+                            <p>${sample.description}</p>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = `<div class="error-message">Failed to load samples: ${error.message}</div>`;
+            }
+        }
+
+        function getSampleIcon(sampleType) {
+            const icons = {
+                'security_high_risk': '🔴',
+                'banking_system': '🏦',
+                'healthcare_system': '🏥',
+                'clean_code': '✅'
+            };
+            return icons[sampleType] || '📄';
+        }
+
+        async function loadSampleFile(sampleType) {
+            try {
+                const samples = await callAPI('/samples');
+                const sample = samples[sampleType];
+                if (sample) {
+                    document.getElementById('codeEditor').value = sample.code;
+                    showCustomCode();
+                    setTimeout(() => analyzeCode(), 500);
+                }
+            } catch (error) {
+                showError(`Failed to load sample: ${error.message}`);
+            }
+        }
+
+        function setupDragAndDrop() {
+            const dropArea = document.querySelector('.file-upload-area');
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, () => dropArea.classList.add('dragover'), false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false);
+            });
+
+            dropArea.addEventListener('drop', handleDrop, false);
+        }
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            
+            if (files.length > 0) {
+                handleFileUpload({ target: { files } });
+            }
+        }
+
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('uploadedFileName').textContent = `📁 ${file.name}`;
+            
+            const securityOnly = document.querySelector('input[name="analysisType"]:checked').value === 'security';
+            
+            showLoading();
+            try {
+                const result = await uploadFileAPI(file, securityOnly);
+                displayResults(result, file.name);
+            } catch (error) {
+                showError(`File upload failed: ${error.message}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function quickTest(testType) {
+            const code = quickTests[testType];
+            document.getElementById('codeEditor').value = code;
+            showCustomCode();
+            
+            document.querySelector('input[value="security"]').checked = true;
+            setTimeout(() => analyzeCode(), 300);
+        }
+
+        async function analyzeCode() {
+            const code = document.getElementById('codeEditor').value;
+            if (!code.trim()) {
+                showError('Please enter some SafeScript code to analyze.');
+                return;
+            }
+
+            const securityOnly = document.querySelector('input[name="analysisType"]:checked').value === 'security';
+            
+            showLoading();
+            try {
+                const result = await callAPI('/analyze', {
+                    code: code,
+                    security_only: securityOnly,
+                    source_name: 'Custom Code Input'
+                }, 'POST');
+                
+                displayResults(result, 'Custom Code Input');
+            } catch (error) {
+                showError(`Analysis failed: ${error.message}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function runBuiltInTests() {
+            showLoading();
+            try {
+                const result = await callAPI('/test-suite');
+                displayTestResults(result);
+            } catch (error) {
+                showError(`Test suite failed: ${error.message}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function runTestSuite() {
+            await runBuiltInTests();
+        }
+
+        async function runSecurityTests() {
+            showLoading();
+            try {
+                const samples = await callAPI('/samples');
+                const securityResults = [];
+                
+                for (const [key, sample] of Object.entries(samples)) {
+                    if (key.includes('security') || key.includes('banking') || key.includes('healthcare')) {
+                        const result = await callAPI('/analyze', {
+                            code: sample.code,
+                            security_only: true,
+                            source_name: sample.name
+                        }, 'POST');
+                        
+                        securityResults.push({
+                            name: sample.name,
+                            ...result
+                        });
+                    }
+                }
+                
+                displaySecurityTestResults(securityResults);
+            } catch (error) {
+                showError(`Security tests failed: ${error.message}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function showHelp() {
+            const helpContent = `
+                <div class="result-item result-success">
+                    <h3>🎯 SafeScript Syntax Guide</h3>
+                    <pre style="background: #f8f9fa; padding: 15px; border-radius: 5px; overflow-x: auto;">
+// Variable declarations
+let variable_name: type = value;
+
+// Supported types
+let number: int32 = 42;
+let decimal: float32 = 3.14;
+let text: string = "hello";
+let flag: bool = true;
+let array: safe_array&lt;int32, 10&gt;;
+
+// Security vulnerabilities to test
+let password: string = "weak";           // Hardcoded password
+let query: string = "SELECT * FROM t";   // SQL injection risk
+let hash: string = "md5";                // Weak crypto
+let func: string = "gets";               // Insecure function
+let idx: int32 = -5;                     // Buffer underflow
+let data: int32 = array[idx];            // Dangerous access</pre>
+                </div>
+                <div class="result-item result-warning">
+                    <h3>🔍 Analysis Types</h3>
+                    <p><strong>Complete Analysis:</strong> Shows all warnings including unused variables, syntax issues, and security vulnerabilities.</p>
+                    <p><strong>Security-Only:</strong> Focuses exclusively on security vulnerabilities like weak passwords, SQL injection, buffer overflows, etc.</p>
+                </div>
+                <div class="result-item result-success">
+                    <h3>🔗 Backend Connection</h3>
+                    <p><strong>Status:</strong> ${backendConnected ? 'Connected' : 'Disconnected'}</p>
+                    <p><strong>API Base:</strong> ${API_BASE}</p>
+                    <p>Make sure your Flask backend is running on port 5000.</p>
+                </div>
+            `;
+            document.getElementById('resultsContainer').innerHTML = helpContent;
+        }
+
+        function clearResults() {
+            document.getElementById('resultsContainer').innerHTML = `
+                <div style="text-align: center; color: #7f8c8d; padding: 40px;">
+                    <h3>Results Cleared</h3>
+                    <p>Ready for new analysis. Select an input method above to continue.</p>
+                </div>
+            `;
+        }
+
+        function showLoading() {
+            document.getElementById('loadingIndicator').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingIndicator').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'block';
+        }
+
+        function showError(message) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = `
+                <div class="error-message">
+                    <h3>❌ Error</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+            container.style.display = 'block';
+        }
+
+        function displayResults(result, source) {
+            const container = document.getElementById('resultsContainer');
+            
+            const stats = `
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">${result.tokens}</div>
+                        <div class="stat-label">Tokens</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">${result.warnings}</div>
+                        <div class="stat-label">${result.security_only ? 'Security' : 'Total'} Warnings</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">${result.security_summary.total_security_warnings}</div>
+                        <div class="stat-label">Security Issues</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" style="color: ${getRiskColor(result.security_summary.risk_level)}">${result.security_summary.risk_level}</div>
+                        <div class="stat-label">Risk Level</div>
+                    </div>
+                </div>
+            `;
+
+            let warningsHtml = '';
+            
+            if (result.warning_details.length === 0) {
+                warningsHtml = `
+                    <div class="result-item result-success">
+                        <h3>✅ Analysis Complete - No Issues Found!</h3>
+                        <p>Your code appears to be clean with no ${result.security_only ? 'security vulnerabilities' : 'warnings or errors'} detected.</p>
+                    </div>
+                `;
+            } else {
+                const securityWarnings = result.warning_details.filter(w => 
+                    ['hardcoded-password', 'sql-injection-risk', 'weak-crypto', 'insecure-function', 'buffer-overflow', 'weak-random'].includes(w.type)
+                );
+                const generalWarnings = result.warning_details.filter(w => !securityWarnings.includes(w));
+
+                if (securityWarnings.length > 0) {
+                    warningsHtml += '<h3>🚨 Security Vulnerabilities</h3>';
+                    securityWarnings.forEach(warning => {
+                        const severity = getSeverityInfo(warning.severity);
+                        warningsHtml += `
+                            <div class="result-item ${severity.class}">
+                                <span class="warning-icon">${severity.icon}</span>
+                                <strong>${warning.type.toUpperCase()}</strong> - ${warning.message}
+                            </div>
+                        `;
+                    });
+                }
+
+                if (generalWarnings.length > 0 && !result.security_only) {
+                    warningsHtml += '<h3>⚠️ Code Quality Issues</h3>';
+                    generalWarnings.forEach(warning => {
+                        const severity = getSeverityInfo(warning.severity);
+                        warningsHtml += `
+                            <div class="result-item ${severity.class}">
+                                <span class="warning-icon">${severity.icon}</span>
+                                <strong>${warning.type.toUpperCase()}</strong> - ${warning.message}
+                            </div>
+                        `;
+                    });
+                }
+            }
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    <h3>📊 Analysis Results for: ${source}</h3>
+                    ${stats}
+                    <div style="margin-top: 20px;">
+                        ${warningsHtml}
+                    </div>
+                    ${getRecommendations(result)}
+                </div>
+            `;
+        }
+
+        function displayTestResults(testData) {
+            const container = document.getElementById('resultsContainer');
+            
+            const stats = `
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">${testData.total_tests}</div>
+                        <div class="stat-label">Test Cases</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">${testData.test_results.reduce((sum, r) => sum + r.warnings, 0)}</div>
+                        <div class="stat-label">Total Warnings</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">${testData.test_results.reduce((sum, r) => sum + r.security_warnings, 0)}</div>
+                        <div class="stat-label">Security Issues</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">PASSED</div>
+                        <div class="stat-label">Status</div>
+                    </div>
+                </div>
+            `;
+
+            let testsHtml = '';
+            testData.test_results.forEach(result => {
+                const riskColor = getRiskColor(result.risk_level);
+                testsHtml += `
+                    <div class="result-item ${result.warnings > 0 ? 'result-warning' : 'result-success'}">
+                        <h4>${result.test_name.toUpperCase()}</h4>
+                        <p><strong>Warnings:</strong> ${result.warnings} | 
+                           <strong>Security:</strong> ${result.security_warnings} | 
+                           <strong>Risk:</strong> <span style="color: ${riskColor}; font-weight: bold;">${result.risk_level}</span></p>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    <h3>🧪 Built-in Test Results</h3>
+                    ${stats}
+                    <h4>Individual Test Results:</h4>
+                    ${testsHtml}
+                </div>
+            `;
+        }
+
+        function displaySecurityTestResults(securityResults) {
+            const container = document.getElementById('resultsContainer');
+            
+            let totalCritical = 0;
+            let totalSecurity = 0;
+            securityResults.forEach(result => {
+                totalSecurity += result.security_summary.total_security_warnings;
+                totalCritical += result.security_summary.critical_security_issues;
+            });
+
+            const summaryStats = `
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">${securityResults.length}</div>
+                        <div class="stat-label">Vulnerable Files</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">${totalSecurity}</div>
+                        <div class="stat-label">Security Issues</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">${totalCritical}</div>
+                        <div class="stat-label">Critical Issues</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" style="color: ${totalCritical > 0 ? '#e74c3c' : '#f39c12'}">
+                            ${totalCritical > 0 ? 'HIGH' : 'MEDIUM'}
+                        </div>
+                        <div class="stat-label">Overall Risk</div>
+                    </div>
+                </div>
+            `;
+
+            let securityHtml = '';
+            securityResults.forEach(result => {
+                const criticalCount = result.security_summary.critical_security_issues;
+                securityHtml += `
+                    <div class="result-item ${criticalCount > 0 ? 'result-critical' : 'result-error'}">
+                        <h4>🔒 ${result.name}</h4>
+                        <p><strong>Security Warnings:</strong> ${result.security_summary.total_security_warnings} | 
+                           <strong>Critical:</strong> ${criticalCount} | 
+                           <strong>Risk:</strong> <span style="color: ${getRiskColor(result.security_summary.risk_level)}; font-weight: bold;">${result.security_summary.risk_level}</span></p>
+                        <div style="margin-top: 10px;">
+                            ${result.warning_details.slice(0, 3).map(w => `
+                                <div style="margin: 5px 0; padding: 5px; background: rgba(0,0,0,0.05); border-radius: 3px;">
+                                    ${getSeverityInfo(w.severity).icon} ${w.type}: ${w.message}
+                                </div>
+                            `).join('')}
+                            ${result.warning_details.length > 3 ? `<p style="color: #7f8c8d; font-style: italic;">... and ${result.warning_details.length - 3} more issues</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    <h3>🛡️ Security Analysis Results</h3>
+                    ${summaryStats}
+                    <h4>Security Vulnerabilities by File:</h4>
+                    ${securityHtml}
+                    <div class="result-item result-warning">
+                        <h4>🎯 Security Recommendations</h4>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li>Replace hardcoded passwords with secure configuration management</li>
+                            <li>Use parameterized queries to prevent SQL injection</li>
+                            <li>Upgrade to modern cryptographic algorithms (SHA-256, AES-256)</li>
+                            <li>Implement proper input validation and bounds checking</li>
+                            <li>Replace insecure functions with safe alternatives</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getSeverityInfo(severity) {
+            const severityMap = {
+                'critical': { icon: '🔴', class: 'result-critical' },
+                'error': { icon: '🟡', class: 'result-error' },
+                'warning': { icon: '🟠', class: 'result-warning' }
+            };
+            return severityMap[severity] || { icon: '🔵', class: 'result-warning' };
+        }
+
+        function getRiskColor(riskLevel) {
+            const colorMap = {
+                'HIGH': '#e74c3c',
+                'MEDIUM': '#f39c12',
+                'LOW': '#27ae60'
+            };
+            return colorMap[riskLevel] || '#95a5a6';
+        }
+
+        function getRecommendations(result) {
+            if (result.security_summary.total_security_warnings === 0) {
+                return `
+                    <div class="result-item result-success">
+                        <h4>✅ Security Recommendations</h4>
+                        <p>Great job! Your code shows good security practices. Continue following secure coding guidelines.</p>
+                    </div>
+                `;
+            }
+
+            const recommendations = [];
+            const warningTypes = [...new Set(result.warning_details.map(w => w.type))];
+            
+            if (warningTypes.includes('hardcoded-password')) {
+                recommendations.push('Use environment variables or secure vaults for sensitive data');
+            }
+            if (warningTypes.includes('sql-injection-risk')) {
+                recommendations.push('Implement parameterized queries and input validation');
+            }
+            if (warningTypes.includes('weak-crypto')) {
+                recommendations.push('Upgrade to modern cryptographic algorithms (SHA-256, AES-256)');
+            }
+            if (warningTypes.includes('buffer-overflow')) {
+                recommendations.push('Add bounds checking and input validation');
+            }
+            if (warningTypes.includes('insecure-function')) {
+                recommendations.push('Replace with secure function alternatives');
+            }
+
+            return `
+                <div class="result-item result-warning">
+                    <h4>🎯 Security Recommendations</h4>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        ${recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                        <li>Conduct regular security code reviews</li>
+                        <li>Implement automated security testing in your CI/CD pipeline</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function enableAllButtons() {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = false;
+            });
+        }
+
+        function disableAllButtons() {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check backend connection first
+            checkBackendConnection();
+            
+            // Show custom code section by default
+            showCustomCode();
+            
+            // Add some sample code to get started
+            document.getElementById('codeEditor').value = `// Welcome to SafeScript Compiler!
+// Try analyzing this sample code:
+
+let user_password: string = "weak123";
+let database_query: string = "SELECT * FROM users";
+let encryption: string = "md5";
+let user_data: safe_array<int32, 10>;
+let risky_index: int32 = -5;
+let result: int32 = user_data[risky_index];`;
+
+            // Periodically check backend connection
+            setInterval(checkBackendConnection, 30000); // Check every 30 seconds
+        });
+    </script>
+</body>
+</html>

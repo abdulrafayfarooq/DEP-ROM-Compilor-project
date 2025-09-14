@@ -1,0 +1,8 @@
+let student_name: string = "rafay";
+let unused_variable: int32 = 42;
+let grade1: int32 = 85;
+let grade2: int32 = 90;
+let average: int32 = grade1 + grade2;
+let comparison: int32 = grade1 == grade1;
+let division_error: int32 = grade1 / 0;
+END
